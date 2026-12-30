@@ -251,3 +251,10 @@ header h1 { padding-top: 50px; }
 .info-tags span { background: rgba(255, 255, 255, 0.18); }
 .info-btn { background: #22d3ee; color: #06243a; }
 @media (prefers-reduced-motion: reduce) { .manhwa-info::before { animation: none; } }
+
+/* تصغير 80% على الحاسوب فقط */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    zoom: 0.8;
+  }
+}
