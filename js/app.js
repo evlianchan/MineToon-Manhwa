@@ -1,4 +1,3 @@
-
 (function () {
   'use strict';
 
@@ -14,10 +13,13 @@
       'hero.eyebrow': 'The world of manhwa',
       'hero.title': 'Read manhwa without limits',
       'hero.sub': 'Action, fantasy, romance and more. Pick a story, save it, and follow its chapters on phone or desktop.',
-      'hero.cta1': 'Browse the library',
+      'hero.cta1': 'About us',
       'hero.cta2': 'Trending',
-      'sec.grid': 'Manhwa library',
-      'sec.grid.sub': 'Latest additions. Press “Read” to open the chapters.',
+      'sec.grid': 'About us',
+      'intro.title': 'MineToon Manhwa',
+      'intro.text': 'A home for translated manhwa, with comfortable reading on phone and desktop.',
+      'intro.meta': 'By: Panda',
+      'sec.grid.sub': 'Get to know the site and follow us.',
       'sec.orbit': 'Trending now',
       'sec.orbit.sub': "This week's picks. Hover a card to see details.",
       'cta.more': 'Read',
@@ -33,10 +35,13 @@
       'hero.eyebrow': 'عالم المانهوا بين يديك',
       'hero.title': 'اقرأ المانهوا بلا حدود',
       'hero.sub': 'أكشن وفانتازيا ورومانس وأكثر. اختر قصتك المفضلة، احفظها، وتابع فصولها بقارئ مريح على الهاتف والحاسوب.',
-      'hero.cta1': 'تصفّح المكتبة',
+      'hero.cta1': 'من نحن',
       'hero.cta2': 'الأكثر رواجًا',
-      'sec.grid': 'مكتبة المانهوا',
-      'sec.grid.sub': 'أحدث الأعمال المضافة. اضغط «اقرأ» لفتح الفصول.',
+      'sec.grid': 'من نحن',
+      'intro.title': 'MineToon Manhwa',
+      'intro.text': 'موقع للمانهوا المترجمة إلى العربية، بقراءة مريحة على الهاتف والحاسوب.',
+      'intro.meta': 'By: Panda',
+      'sec.grid.sub': 'تعرّف على الموقع وتابعنا.',
       'sec.orbit': 'الأكثر رواجًا',
       'sec.orbit.sub': 'مختارات الأسبوع. مرّر على البطاقة لعرض التفاصيل.',
       'cta.more': 'اقرأ',
@@ -84,17 +89,15 @@
 
   function buildCards() {
     var circles = new Array(5).join('<span class="ux-circle"></span>');
-    // بطاقة واحدة فقط: أميرة القمر
-    document.querySelector('[data-grid]').innerHTML = MANHWA.map(function (m, i) {
-      if (m.id !== 'moon') return '';
-      return '<div class="ux-parent ux-parent--' + THEMES[i % THEMES.length] + '"><div class="ux-card">' +
-        '<div class="ux-logo" aria-hidden="true">' + circles + '<span class="ux-circle">' + m.icon + '</span></div>' +
-        '<div class="ux-glass"></div><div class="ux-content">' +
-        '<span class="ux-title" data-m="' + i + '" data-f="title"></span>' +
-        '<span class="ux-text" data-m="' + i + '" data-f="text"></span>' +
-        '<span class="ux-meta" data-m="' + i + '" data-f="meta"></span></div>' +
-        '<div class="ux-bottom"><div class="ux-social">' + social(CONTENT.yt || YOUTUBE_URL, YT, 'YouTube') + social(CONTENT.dc || DISCORD_URL, DC, 'Discord') + '</div><div class="ux-more">' + more(i) + '</div></div></div></div>';
-    }).join('');
+    // بطاقة التعريف بالموقع
+    document.querySelector('[data-grid]').innerHTML =
+      '<div class="ux-parent ux-parent--wide ux-parent--ocean ux-parent--span-2"><div class="ux-card">' +
+      '<div class="ux-logo" aria-hidden="true">' + circles + '<span class="ux-circle">🐼</span></div>' +
+      '<div class="ux-glass"></div><div class="ux-content">' +
+      '<span class="ux-title" data-i18n="intro.title"></span>' +
+      '<span class="ux-text" data-i18n="intro.text"></span>' +
+      '<span class="ux-meta" data-i18n="intro.meta"></span></div>' +
+      '<div class="ux-bottom"><div class="ux-social">' + social(CONTENT.yt || YOUTUBE_URL, YT, 'YouTube') + social(CONTENT.dc || DISCORD_URL, DC, 'Discord') + '</div></div></div></div>';
 
     document.querySelector('[data-xcards]').innerHTML = MANHWA.map(function (m, i) {
       if (i > 3 && !m.added) return '';
