@@ -78,7 +78,9 @@ function renderChapter(box, id, n) {
   var ch = chapterAt(m, n), pages = ch.images || [], body = '';
   if (pages.length || !ch.pdfUrl) {
     if (!pages.length) pages = [1, 2, 3, 4].map(samplePage);
-    body = pages.map(function (src, j) { return '<img loading="lazy" src="' + src + '" alt="صفحة ' + (j + 1) + '">'; }).join('');
+    body = '<p>عدد صور الفصل: ' + (ch.images || []).length + '</p>' + pages.map(function (src, j) {
+      return '<img src="' + src + '" alt="صفحة ' + (j + 1) + '" style="display:block!important;width:100%!important;height:auto!important;min-height:40px;visibility:visible!important;opacity:1!important">';
+    }).join('');
   } else {
     body = '<iframe src="' + embedUrl(ch.pdfUrl) + '" title="الفصل"></iframe>';
   }
@@ -88,6 +90,13 @@ function renderChapter(box, id, n) {
   box.innerHTML = '<div class="reader-page"><h2>' + m.title.ar + '</h2><h3>' + chapterName(m, n) + '</h3>' + nav +
     (ch.downloadUrl ? '<a class="download-btn" href="' + ch.downloadUrl + '" target="_blank" rel="noopener">📥 تحميل الفصل PDF</a>' : '') +
     body + nav + '</div>';
+  [].forEach.call(box.querySelectorAll('.reader-page img'), function (img) {
+    img.onerror = function () {
+      var note = document.createElement('p');
+      note.textContent = 'تعذر تحميل ' + img.alt + ': ' + img.getAttribute('src').slice(0, 80);
+      img.replaceWith(note);
+    };
+  });
   applyTheme(store('theme') || 'dark');
   store('last-' + m.id, n);
   window.scrollTo(0, 0);
