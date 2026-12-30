@@ -1,0 +1,9 @@
+{
+  "name": "minetoon-manhwa",
+  "private": true,
+  "dependencies": {
+    "@netlify/blobs": "11.1.13",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
