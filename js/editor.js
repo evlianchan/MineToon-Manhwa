@@ -221,7 +221,7 @@
     var card = el.closest('.xcard, .info-hero');
     select(el.closest('[contenteditable="true"]') || el);
     if (el.tagName === 'IMG') pickImage('img', el);
-    else if (el === card || (card && el.classList.contains('xcard__content'))) pickImage('bg', card);
+    else if (el === card || (card && el.classList.contains('xcard__content') || el.classList.contains('manhwa-info'))) pickImage('bg', card);
   }, true);
 
   document.addEventListener('beforeinput', function (e) { if (on && e.target !== lastTyped) { remember(); lastTyped = e.target; } });
