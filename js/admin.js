@@ -166,12 +166,6 @@ document.addEventListener('click', function (e) {
   if (e.target.closest('.site-foot') && ++taps === 5) { taps = 0; window.toggleEditor(); }
   if (e.target.closest('[contenteditable="true"]')) { e.preventDefault(); e.stopPropagation(); }
 }, true);
-document.addEventListener('focusout', function (e) {
-  var key = e.target.getAttribute && e.target.getAttribute('data-i18n');
-  if (!key || e.target.contentEditable !== 'true') return;
-  CONTENT.t[document.documentElement.lang][key] = e.target.textContent;
-  save();
-});
 READY.then(function () {
   setTimeout(function () {
     try { if (sessionStorage.getItem('design') && !document.getElementById('designer')) designer(); } catch (e) {}
