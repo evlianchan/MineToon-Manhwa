@@ -1,4 +1,4 @@
-// وضع المصمم: Ctrl + P
+// لإضافة الأعمال والفصول: Ctrl + Shift + P
 var CONTENT = { v: 0, t: { ar: {}, en: {} }, yt: '', dc: '', m: null };
 
 function db(value) {
@@ -158,12 +158,12 @@ function designer() {
 }
 
 document.addEventListener('keydown', function (e) {
-  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyP') { e.preventDefault(); READY.then(designer); }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyP') { e.preventDefault(); if (window.Admin && Admin.role) READY.then(designer); }
 });
 // للهاتف: اضغط 5 مرات على By: Panda
 var taps = 0;
 document.addEventListener('click', function (e) {
-  if (e.target.closest('.site-foot') && ++taps === 5) { taps = 0; designer(); }
+  if (e.target.closest('.site-foot') && ++taps === 5) { taps = 0; window.toggleEditor(); }
   if (e.target.closest('[contenteditable="true"]')) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 document.addEventListener('focusout', function (e) {
