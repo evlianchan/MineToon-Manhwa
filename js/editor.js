@@ -39,6 +39,7 @@
   }
 
   function apply() {
+    if (page === 'chapter') return; // صفحة القراءة لا تتأثر بوضع التعديل
     observer.disconnect();
     Object.keys(edits).forEach(function (k) {
       var p = k.split('|'), type = p[0], el = document.querySelector(p[p.length - 1]);
@@ -121,6 +122,7 @@
   function undo() { if (history.length) reloadWith(JSON.parse(history.pop())); }
   function start() {
     if (on) return;
+    if (page === 'chapter') return alert('عدّل الصور من "إدارة الفصول"');
     if (!isAdmin()) return window.openLogin();
     on = true;
     var style = document.createElement('style');
