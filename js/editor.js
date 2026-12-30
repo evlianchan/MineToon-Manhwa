@@ -4,7 +4,7 @@
   var page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
   var q = new URLSearchParams(location.search);
   var KEY = page + '|' + (q.get('id') || '') + '|' + (q.get('ch') || '');
-  var data = { v: 0, pages: {} }, edits = {}, history = [];
+  var data = { v: 0, pages: {}, dirty: {} }, edits = {}, history = [];
   var on = false, selected = null, bar, tools, timer, lastTyped = null;
   var SKIP = 'script,style,svg,select,option,input,textarea,[data-editor-ui]';
 
@@ -25,6 +25,7 @@
     clearTimeout(timer); timer = null;
     data.v = Date.now();
     data.pages[KEY] = edits;
+    data.dirty[KEY] = data.v;
     return idb(data).catch(function () { alert('تعذر الحفظ: مساحة المتصفح ممتلئة'); });
   }
   function later() { clearTimeout(timer); timer = setTimeout(save, 400); }
@@ -133,13 +134,48 @@
     });
   }
   function undo() { if (history.length) reloadWith(JSON.parse(history.pop())); }
-  function publish() {
-    save().then(function () {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['window.SITE_EDITS = ' + JSON.stringify(data) + ';\n'], { type: 'text/javascript' }));
-      a.download = 'edits.js';
-      a.click();
+  // النشر للجميع: يكتب التعديلات في GitHub برمز لا يملكه إلا المشرف
+  var API = 'https://api.github.com/repos/evlianchan/MineToon-Manhwa/contents/js';
+  function github(url, token, options) {
+    options = options || {};
+    options.cache = 'no-store';
+    options.headers = { Authorization: 'Bearer ' + token, Accept: options.accept || 'application/vnd.github+json' };
+    return fetch(url, options).then(function (r) { if (!r.ok) throw r.status; return r; });
+  }
+  function upload(name, token, build) {
+    return github(API, token).then(function (r) { return r.json(); }).then(function (list) {
+      var file = list.filter(function (f) { return f.name === name; })[0];
+      var old = file ? github(API + '/' + name, token, { accept: 'application/vnd.github.raw+json' }).then(function (r) { return r.text(); }) : Promise.resolve('');
+      return old.then(function (text) {
+        var bytes = new TextEncoder().encode(build(text)), bin = '';
+        for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        return github(API + '/' + name, token, { method: 'PUT', body: JSON.stringify({ message: 'تعديل من الموقع: ' + name, content: btoa(bin), sha: file ? file.sha : undefined }) });
+      });
     });
+  }
+  function publish() {
+    var token = localStorage.getItem('gh-token') || (prompt('الصق رمز GitHub الخاص بالمشرف') || '').trim();
+    if (!token) return;
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'جارٍ النشر...';
+    save().then(function () {
+      return upload('edits.js', token, function (text) {
+        var m = text.match(/=\s*(\{[\s\S]*\})\s*;/), out = m ? JSON.parse(m[1]) : { pages: {} };
+        Object.keys(data.dirty).forEach(function (k) { out.pages[k] = data.pages[k]; });
+        out.v = data.v;
+        return 'window.SITE_EDITS = ' + JSON.stringify(out) + ';\n';
+      });
+    }).then(function () {
+      // الأعمال والفصول المضافة من Ctrl + Shift + P
+      if (CONTENT.v > ((window.SITE_CONTENT || {}).v || 0))
+        return upload('content.js', token, function () { return 'window.SITE_CONTENT = ' + JSON.stringify(CONTENT) + ';\n'; });
+    }).then(function () {
+      localStorage.setItem('gh-token', token);
+      alert('تم النشر. سيظهر للجميع خلال دقائق.');
+    }, function (status) {
+      if (status === 401 || status === 403 || status === 404) localStorage.removeItem('gh-token');
+      alert('فشل النشر (' + status + '). تأكد من الرمز وصلاحيته.');
+    }).then(function () { btn.disabled = false; btn.textContent = '⬆ نشر للجميع'; });
   }
 
   function start() {
@@ -153,7 +189,7 @@
       '.section--reveal{opacity:1!important;transform:none!important}';
     document.head.appendChild(style);
     bar = panel('bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap');
-    bar.append(button('↩ تراجع', undo), button('⬇ نشر', publish, '#15803d'),
+    bar.append(button('↩ تراجع', undo), button('⬆ نشر للجميع', publish, '#15803d'),
       button('استرجاع الصفحة', function () { if (this.dataset.sure) { remember(); reloadWith({}); } else { this.dataset.sure = 1; this.textContent = 'اضغط للتأكيد'; } }),
       button('✕ إنهاء', stop));
     tools = panel('top:12px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap');
@@ -203,9 +239,15 @@
   });
 
   READY.then(function () { return idb().catch(function () { return null; }); }).then(function (local) {
-    var file = window.SITE_EDITS;
-    var use = local && (!file || local.v >= file.v) ? local : file;
-    if (use) data = use;
+    var file = window.SITE_EDITS || { v: 0, pages: {} };
+    data = { v: file.v, pages: Object.assign({}, file.pages), dirty: {} };
+    if (local) {
+      var dirty = local.dirty || {};
+      if (!local.dirty) Object.keys(local.pages).forEach(function (k) { dirty[k] = local.v; });
+      Object.keys(dirty).forEach(function (k) {
+        if (dirty[k] > file.v) { data.pages[k] = local.pages[k]; data.dirty[k] = dirty[k]; data.v = Math.max(data.v, dirty[k]); }
+      });
+    }
     edits = data.pages[KEY] || {};
     setTimeout(function () {
       apply();
