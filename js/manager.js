@@ -48,6 +48,38 @@
     openCh = -1; changed(); draw();
   }
 
+  // تُرفع الصورة بملفها الأصلي دون أي ضغط. الأكبر من 4MB فقط يُعاد حفظها بأعلى جودة ممكنة
+  var MAX = 4 * 1024 * 1024;
+  function dataUrl(blob) {
+    return new Promise(function (ok, fail) {
+      var r = new FileReader();
+      r.onload = function () { ok(r.result); };
+      r.onerror = fail;
+      r.readAsDataURL(blob);
+    });
+  }
+  function fullImage(file) {
+    if (/^image\/(jpeg|png|webp|gif)$/.test(file.type) && file.size <= MAX) return dataUrl(file);
+    return createImageBitmap(file).then(function (img) {
+      function encode(quality, scale) {
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', quality); }).then(function (blob) {
+          if (!blob) throw new Error('الصورة كبيرة جدًا على المتصفح');
+          if (blob.size <= MAX) return dataUrl(blob);
+          return quality > 0.9 ? encode(quality - 0.03, scale) : encode(0.95, scale * 0.9);
+        });
+      }
+      return encode(0.96, 1);
+    });
+  }
+
   // رفع صور وترتيبها حسب اسم الملف (1، 2، 10)
   function readImages(files) {
     var list = [].filter.call(files, function (f) { return /^image\//.test(f.type); })
@@ -55,7 +87,7 @@
     var out = [];
     busy = true;
     return list.reduce(function (p, f, i) {
-      return p.then(function () { status('جارٍ تجهيز الصور ' + (i + 1) + ' / ' + list.length); return shrink(f); })
+      return p.then(function () { status('جارٍ تجهيز الصور ' + (i + 1) + ' / ' + list.length); return fullImage(f); })
         .then(function (src) { out.push(src); });
     }, Promise.resolve()).then(function () { busy = false; return out; }, function () {
       busy = false; alert('تعذرت قراءة إحدى الصور'); return out;
