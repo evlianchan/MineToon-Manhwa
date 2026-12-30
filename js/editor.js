@@ -155,9 +155,9 @@
   }
   function publish() {
     var token = localStorage.getItem('gh-token') || (prompt('الصق رمز GitHub الخاص بالمشرف') || '').trim();
-    if (!token) return;
-    var btn = this;
-    btn.disabled = true; btn.textContent = 'جارٍ النشر...';
+    if (!token) { alert('لم يتم النشر: التعديل يظهر لك وحدك حتى تدخل الرمز.'); return; }
+    var note = panel('top:12px;left:50%;transform:translateX(-50%);color:#fff;padding:10px 16px;font:bold 14px Tahoma');
+    note.textContent = 'جارٍ النشر للجميع...';
     save().then(function () {
       return upload('edits.js', token, function (text) {
         var m = text.match(/=\s*(\{[\s\S]*\})\s*;/), out = m ? JSON.parse(m[1]) : { pages: {} };
@@ -175,7 +175,7 @@
     }, function (status) {
       if (status === 401 || status === 403 || status === 404) localStorage.removeItem('gh-token');
       alert('فشل النشر (' + status + '). تأكد من الرمز وصلاحيته.');
-    }).then(function () { btn.disabled = false; btn.textContent = '⬆ نشر للجميع'; });
+    }).then(function () { note.remove(); });
   }
 
   function start() {
@@ -189,9 +189,9 @@
       '.section--reveal{opacity:1!important;transform:none!important}';
     document.head.appendChild(style);
     bar = panel('bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap');
-    bar.append(button('↩ تراجع', undo), button('⬆ نشر للجميع', publish, '#15803d'),
+    bar.append(button('↩ تراجع', undo), 
       button('استرجاع الصفحة', function () { if (this.dataset.sure) { remember(); reloadWith({}); } else { this.dataset.sure = 1; this.textContent = 'اضغط للتأكيد'; } }),
-      button('✕ إنهاء', stop));
+      button('✔ حفظ ونشر', stop, '#15803d'));
     tools = panel('top:12px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap');
     tools.append(button('🗑 حذف', remove, '#be123c'), button('⬆ تحديد الإطار', function () { if (selected) { document.activeElement.blur(); select(selected.parentElement); } }));
     mark();
@@ -202,8 +202,17 @@
     document.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); });
     document.getElementById('editor-style').remove();
     bar.remove(); tools.remove();
-    save();
+    var changed = timer || Object.keys(data.dirty).length || CONTENT.v > ((window.SITE_CONTENT || {}).v || 0);
+    (timer ? save() : Promise.resolve()).then(function () { if (changed) publish(); });
   }
+  // الصفحات المفتوحة عند الزوار تتحدث تلقائياً عند وجود نشر جديد
+  setInterval(function () {
+    if (on || document.hidden || Object.keys(data.dirty).length) return;
+    fetch('js/edits.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (text) {
+      var m = text.match(/"v":(\d+)\}\s*;?\s*$/);
+      if (m && Number(m[1]) > ((window.SITE_EDITS || {}).v || 0)) location.reload();
+    }).catch(function () {});
+  }, 60000);
   window.toggleEditor = function () { on ? stop() : start(); };
 
   window.addEventListener('keydown', function (e) {
