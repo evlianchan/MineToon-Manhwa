@@ -37,8 +37,12 @@ function renderManhwa(box, id) {
   box.innerHTML = '<div class="container"><a class="back-link" href="' + (window.HOME || 'index.html') + '">→ الرئيسية</a>' +
     '<header><button class="theme-toggle" id="toggle-theme"></button><button class="reset-storage" id="reset-storage">♻️ إعادة تعيين البيانات</button>' +
     '<h1>مانهوا: ' + m.title.ar + '</h1></header>' +
-    '<section class="manhwa-info">' + (m.cover ? '<img class="manhwa-cover" src="' + m.cover + '" alt="غلاف المانهوا">' : '') +
-    '<div class="info-text"><h2>معلومات:</h2><p>' + m.text.ar + '</p><p><strong>التصنيف:</strong> ' + m.genre.ar + '</p></div></section>' +
+    '<div class="info-hero" style="--img:url(\'' + (m.background || m.cover ? new URL(m.background || m.cover, document.baseURI).href : '') + '\')"><section class="manhwa-info">' +
+    (m.cover ? '<img class="manhwa-cover" src="' + m.cover + '" alt="غلاف المانهوا">' : '') +
+    '<div class="info-text"><h2>' + m.title.ar + '</h2><p class="info-desc">' + m.text.ar + '</p>' +
+    '<div class="info-tags">' + m.genre.ar.split('،').filter(Boolean).map(function (g) { return '<span>' + g.trim() + '</span>'; }).join('') + '</div>' +
+    '<div class="info-actions">' + (m.chapters ? '<a class="info-btn" href="' + LINK(m.id, 1) + '">ابدأ القراءة</a>' : '') +
+    '<span class="info-count">عدد الفصول: ' + m.chapters + '</span></div></div></section></div>' +
     '<section class="chapters">' + (last ? '<p><a class="download-btn" href="' + LINK(m.id, last) + '">متابعة القراءة: الفصل ' + last + '</a></p>' : '') +
     '<h2>📚 قائمة الفصول:</h2><ul id="chapter-list">' + items + '</ul></section></div>';
 
