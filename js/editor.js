@@ -148,7 +148,7 @@
     var style = document.createElement('style');
     style.id = 'editor-style';
     style.textContent = '[contenteditable="true"]{outline:1px dashed #facc15;outline-offset:2px;cursor:text}' +
-      'img,.xcard{cursor:pointer}[data-selected]{outline:3px solid #f43f5e!important;outline-offset:2px}' +
+      'img,.xcard,.info-hero{cursor:pointer}[data-selected]{outline:3px solid #f43f5e!important;outline-offset:2px}' +
       '.ux-card,.ux-circle,.xcard,.manhwa-info{transform:none!important;transition:none!important}' +
       '.section--reveal{opacity:1!important;transform:none!important}';
     document.head.appendChild(style);
@@ -182,7 +182,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     var el = e.target.closest('svg') ? e.target.closest('svg').parentElement : e.target;
-    var card = el.closest('.xcard');
+    var card = el.closest('.xcard, .info-hero');
     select(el.closest('[contenteditable="true"]') || el);
     if (el.tagName === 'IMG') pickImage('img', el);
     else if (el === card || (card && el.classList.contains('xcard__content'))) pickImage('bg', card);
