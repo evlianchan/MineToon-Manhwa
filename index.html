@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MineToon Manhwa: اقرأ المانهوا بالعربية بتصميم نيون ثلاثي الأبعاد، مع المفضلة وقارئ فصول مريح.">
+    <meta name="theme-color" content="#040807">
+    <meta name="color-scheme" content="dark">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="MineToon Manhwa — قراءة المانهوا">
+    <meta property="og:description" content="MineToon Manhwa: اقرأ المانهوا بالعربية بتصميم نيون ثلاثي الأبعاد، مع المفضلة وقارئ فصول مريح.">
+    <title data-i18n="meta.title">MineToon Manhwa — قراءة المانهوا</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="site-top">
+        <a class="site-identity" href="#main" data-i18n-aria="nav.ariaHome">
+            <span class="site-mark" aria-hidden="true"></span>
+            <span class="site-brand-block">
+                <span class="site-brand" data-i18n="nav.brand">MineToon Manhwa</span>
+                <span class="site-tag" data-i18n="nav.tag">مانهوا مترجمة · قراءة مريحة</span>
+            </span>
+        </a>
+        <button type="button" class="btn-lang" data-lang-toggle data-i18n="nav.lang">English</button>
+    </header>
+
+    <main id="main">
+    <section class="hero hero-shell" data-hero-motion aria-labelledby="hero-title">
+        <div class="hero__layout">
+            <div class="hero__copy">
+                <p class="hero__eyebrow" data-i18n="hero.eyebrow">عالم المانهوا بين يديك</p>
+                <h1 id="hero-title"><span data-i18n="hero.title">اقرأ المانهوا بلا حدود</span></h1>
+                <p class="hero__lead" data-i18n="hero.sub">أكشن وفانتازيا ورومانس وأكثر. اختر قصتك المفضلة، احفظها، وتابع فصولها بقارئ مريح على الهاتف والحاسوب.</p>
+                <div class="hero__actions">
+                    <a class="hero__btn hero__btn--primary" href="#grid-title" data-i18n="hero.cta1">تصفّح المكتبة</a>
+                    <a class="hero__btn hero__btn--ghost" href="#orbit-title" data-i18n="hero.cta2">الأكثر رواجًا</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section--reveal" aria-labelledby="grid-title">
+        <div class="section-head">
+            <h2 id="grid-title" data-i18n="sec.grid">مكتبة المانهوا</h2>
+            <p data-i18n="sec.grid.sub">أحدث الأعمال المضافة. اضغط «اقرأ» لفتح الفصول.</p>
+        </div>
+        <div class="shape-grid" data-grid></div>
+    </section>
+
+    <section class="section section--reveal" aria-labelledby="orbit-title">
+        <div class="section-head">
+            <h2 id="orbit-title" data-i18n="sec.orbit">الأكثر رواجًا</h2>
+            <p data-i18n="sec.orbit.sub">مختارات الأسبوع. مرّر على البطاقة لعرض التفاصيل.</p>
+        </div>
+        <div class="xcards" data-xcards></div>
+    </section>
+    </main>
+
+    <footer class="site-foot">
+        <p dir="ltr" data-i18n="foot">By: Panda</p>
+    </footer>
+
+    <dialog class="reader" data-reader aria-labelledby="reader-title">
+        <div class="reader__bar">
+            <h2 id="reader-title"></h2>
+            <select data-reader-select></select>
+            <button type="button" class="btn-lang" data-reader-close data-i18n="reader.close">إغلاق</button>
+        </div>
+        <div class="reader__pages" data-reader-pages></div>
+        <div class="reader__nav">
+            <button type="button" class="hero__btn hero__btn--ghost" data-reader-prev data-i18n="reader.prev">الفصل السابق</button>
+            <button type="button" class="hero__btn hero__btn--primary" data-reader-next data-i18n="reader.next">الفصل التالي</button>
+        </div>
+    </dialog>
+
+    <script src="js/data.js"></script>
+    <script src="js/content.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
